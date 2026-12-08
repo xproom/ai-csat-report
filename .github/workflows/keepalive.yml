@@ -1,0 +1,31 @@
+name: Keep Supabase awake
+
+# 무료 Supabase 프로젝트는 일주일 동안 요청이 없으면 일시 중지되어 로그인할 수 없게 됨
+# 이틀마다 서버에 가벼운 요청을 보내 깨어 있게 함 (사이트에 이미 공개된 anon 키만 씀)
+# 저장소에 60일 동안 변경이 없으면 GitHub가 이 예약 실행을 멈추니, Actions 탭에서 다시 켜 주세요
+on:
+  schedule:
+    - cron: '17 21 */2 * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-24.04
+    if: vars.SUPABASE_URL != ''
+    steps:
+      - name: Ping Supabase
+        env:
+          URL: ${{ vars.SUPABASE_URL }}
+          KEY: ${{ vars.SUPABASE_ANON_KEY }}
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 \
+            -H "apikey: $KEY" \
+            "$URL/rest/v1/profiles?select=id&limit=1")
+          echo "Supabase 응답: $code"
+          # 연결이 안 되면(일시 중지·주소 없음) 실패로 표시해 저장소 주인에게 알림이 가게 함
+          if [ "$code" = "000" ] || [ "$code" -ge 500 ]; then
+            echo "::error::Supabase 서버에 연결하지 못했습니다. Supabase 대시보드에서 프로젝트가 일시 중지됐는지 확인하세요."
+            exit 1
+          fi

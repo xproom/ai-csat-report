@@ -60,7 +60,7 @@ export function describeCloudError(error) {
   if (/Bucket not found/i.test(message)) return '서버에 문제지 파일 버킷(paper-files)이 없습니다. supabase/schema.sql을 실행하세요.'
   if (/row-level security|violates row-level/i.test(message)) return '서버 접근 권한이 없습니다. 다시 로그인하세요.'
   if (/JWT|session|not authenticated/i.test(message)) return '로그인이 만료됐습니다. 다시 로그인하세요.'
-  if (/Failed to fetch|NetworkError|network/i.test(message)) return '서버에 연결하지 못했습니다. 인터넷 연결과 Supabase 주소를 확인하세요.'
+  if (/Failed to fetch|NetworkError|network|Load failed/i.test(message)) return '서버에 연결하지 못했습니다. 인터넷 연결을 확인해 주세요. 계속되면 관리자에게 알려 주세요 (서버가 한동안 쓰이지 않아 일시 중지됐을 수 있습니다).'
   if (/rate limit/i.test(message)) return '요청이 너무 많습니다. 잠시 뒤 다시 시도하세요.'
   return message || '서버 요청에 실패했습니다.'
 }
